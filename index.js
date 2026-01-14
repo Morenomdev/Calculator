@@ -2,7 +2,7 @@
 const displayInput = document.getElementById('inputValue');
 
 // Variables globales
-const operators = ['-', '+', '%', '*', '/']; // Lista de operadores matematicos permitidos
+const operators = ['-', '+', '%', '*', '/', '(', ')']; // Lista de operadores matematicos permitidos
 let operations = []; // Guarda numeros y operadores ingresados
 let currentValue = ''; // Almacena el numero que se esta escribiendo actualmente
 
@@ -20,19 +20,40 @@ function handleInteraction(value) {
 
 // Agrega digitos al numero actual
 function handleNumericInput(value) {
-    // Evita agregar mas de un punto decimal
-    if (value === '.' && currentValue.includes('.')) {
-        return
-    }
+  // Evita agregar mas de un punto decimal
+  if (value === '.' && currentValue.includes('.')) {
+    return;
+  }
   currentValue += value;
 }
 
 // Guarda el operador seleccionado si hay un numero previo
 function handleOperatorInput(value) {
+  if (value === '(') {
+    operations.push(value);
+    return;
+  }
+
+  const lastItem = operations[operations.length - 1];
+
+  if (lastItem === ')' && !currentValue) {
+    if (value !== ')') {
+      operations.push(value);
+    }
+    return;
+  }
+
+  if (!currentValue && value !== ')') {
+    return;
+  }
   // No hace nada si no hay numero para operar
   if (!currentValue) {
     return;
   }
+//   if (currentValue) {
+//     operations.push(currentValue); // Guarda el número
+//   }
+
   operations.push(currentValue); // Guarda el numero
   operations.push(value); // Guarda el operador
   currentValue = ''; // Limpia para el siguiente numero
@@ -56,35 +77,26 @@ function updateUI() {
 // Calcula el resultado final de la operacion
 function handleEvaluate() {
   // Sale si no hay nada que calcular
-  if (operations.length === 0) {
+  if (operations.length === 0 && !currentValue) {
     return;
   }
-  
-  let finalAmount = operations[0]; // Primer numero de la operacion
-  let prevOperator = null; // Guarda el operador anterior
-  
-  // Si no hay numero actual, elimina el ultimo operador
-  if (!currentValue) {
-    operations.pop();
-  } else {
-    // Agrega el ultimo numero a la lista
+
+  if (currentValue) {
     operations.push(currentValue);
     currentValue = '';
   }
+
   
-  // Recorre la lista calculando paso a paso
-  for (let i = 1; i < operations.length; i++) {
-    if (i % 2 === 0) {
-      // Posiciones pares son numeros: ejecuta la operacion
-      finalAmount = eval(`${finalAmount} ${prevOperator} ${operations[i]}`);
-    } else {
-      // Posiciones impares son operadores: los guarda
-      prevOperator = operations[i];
-    }
+  const finalExpression = operations.join(' ');
+
+  try {
+    const result = eval(finalExpression);
+    currentValue = Number(result).toFixed(2); // Convertimos y redondeamos
+    operations = []; // Limpiamos el historial
+    updateUI();
+  } catch (error) {
+    alert('Error en la operación (revisa los paréntesis)');
+    handleReset(); // Reiniciamos si hubo error
   }
-  
-  // Limpia todo y muestra el resultado con 2 decimales
-  operations = [];
-  currentValue = Number(finalAmount).toFixed(2);
-  updateUI();
+
 }
