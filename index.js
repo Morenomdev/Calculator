@@ -34,6 +34,11 @@ function handleOperatorInput(value) {
     return;
   }
 
+  if (value === '%') {
+    currentValue = currentValue / 100
+    return
+  }
+
   const lastItem = operations[operations.length - 1];
 
   if (lastItem === ')' && !currentValue) {
@@ -50,10 +55,6 @@ function handleOperatorInput(value) {
   if (!currentValue) {
     return;
   }
-//   if (currentValue) {
-//     operations.push(currentValue); // Guarda el número
-//   }
-
   operations.push(currentValue); // Guarda el numero
   operations.push(value); // Guarda el operador
   currentValue = ''; // Limpia para el siguiente numero
